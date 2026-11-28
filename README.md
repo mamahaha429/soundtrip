@@ -15,6 +15,22 @@ npm run build      # 构建到 dist/（可用任意静态服务器打开）
 npm run preview    # 预览构建产物
 ```
 
+## 用 Git 同步（换新实例后如何继续）
+
+仓库走 HTTPS + 个人访问令牌（PAT），不依赖 SSH 密钥，换机器也能用：
+
+```bash
+git clone https://github.com/mamahaha429/soundtrip.git
+cd soundtrip
+# 把 PAT 存进凭据（xxxx 换成你的令牌），之后推送不需要再输入：
+git config credential.helper store
+echo 'https://mamahaha429:xxxx@github.com' > ~/.git-credentials && chmod 600 ~/.git-credentials
+# 改完代码后：
+git add -A && git commit -m "描述这次改动" && git push
+```
+
+> 国内网络直连 github.com 可能较慢；若 HTTPS 超时，可用 SSH 通道（`~/.ssh/config` 里把 github.com 指向 ssh.github.com:443 并配置好密钥）。
+
 ## 功能（MVP）
 
 - **首页**：产品理念、四步流程、示例旅程、公开记忆预览
