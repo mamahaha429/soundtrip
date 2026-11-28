@@ -2,12 +2,14 @@
 // 删除录音后直接停止，不会自动开始录下一段；需要麦克风权限（HTTPS 或 localhost）
 
 import { useEffect, useRef, useState } from 'react'
+import { useI18n } from '../i18n/index.jsx'
 import { useToast, IconWave } from './ui.jsx'
 
 const MAX_SECONDS = 60
 
 export function Recorder({ value, onChange }) {
   const toast = useToast()
+  const { t } = useI18n()
   const [recording, setRecording] = useState(false)
   const [secs, setSecs] = useState(0)
   const recRef = useRef(null)
@@ -43,7 +45,7 @@ export function Recorder({ value, onChange }) {
   const start = async () => {
     if (recRef.current) return // 已在录音中
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-      toast.warn('当前浏览器不支持录音')
+      toast.warn(t('recorder.toastUnsupported'))
       return
     }
     try {
@@ -70,7 +72,7 @@ export function Recorder({ value, onChange }) {
           setRecording(false)
         }
         fr.onerror = () => {
-          toast.warn('录音保存失败，再试一次')
+          toast.warn(t('recorder.toastSaveFail'))
           setRecording(false)
         }
         fr.readAsDataURL(blob)
@@ -88,7 +90,7 @@ export function Recorder({ value, onChange }) {
         if (el >= MAX_SECONDS) stop()
       }, 250)
     } catch (e) {
-      toast.warn('无法使用麦克风：请在浏览器里允许麦克风权限（需要 HTTPS 环境）')
+      toast.warn(t('recorder.toastMic'))
     }
   }
 
@@ -109,13 +111,13 @@ export function Recorder({ value, onChange }) {
         <div className="rec-row">
           <span className="rec-live">
             <span className="rec-dot" />
-            正在录音
+            {t('recorder.recording')}
           </span>
           <span className="rec-timer">
             {mm}:{ss} / 01:00
           </span>
           <button type="button" className="btn btn-danger-solid btn-small" onClick={stop}>
-            ■ 停止并保存
+            {t('recorder.stop')}
           </button>
         </div>
       ) : value ? (
@@ -125,13 +127,13 @@ export function Recorder({ value, onChange }) {
             <audio controls src={value} preload="metadata" />
           </div>
           <button type="button" className="btn btn-ghost btn-small btn-danger" onClick={() => onChange(null)}>
-            删除录音
+            {t('recorder.delete')}
           </button>
         </div>
       ) : (
         <button type="button" className="btn btn-primary" onClick={start}>
           <IconWave size={16} />
-          开始录音
+          {t('recorder.start')}
         </button>
       )}
     </div>

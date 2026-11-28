@@ -3,21 +3,29 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useStore } from '../store/store.jsx'
+import { useI18n } from '../i18n/index.jsx'
 import { CITY_GUIDES, guideById } from '../data/catalog.js'
 import { SongRow, Modal, SectionHead, EmptyState, useToast } from '../components/ui.jsx'
 
 function AddToJourneyModal({ open, onClose, song, city, why }) {
   const store = useStore()
   const toast = useToast()
+  const { t, tx, city: cityName } = useI18n()
   const [target, setTarget] = useState(null)
 
-  const confirm = () => {
-    if (!target) return toast.warn('先选一段旅程')
+  const confirm = async () => {
+    if (!target) return toast.warn(t('discover.pickFirst'))
     const j = store.journeys.find((x) => x.id === target)
-    store.addFromDiscover(target, { song, city, note: why ? `城市探索 · ${why}` : '城市探索 · 出发前听见的歌' })
-    toast.ok(`已加入「${j.name}」♪ 去时间线看看`)
-    setTarget(null)
-    onClose()
+    const ok = await store.addFromDiscover(target, {
+      song,
+      city,
+      note: `City discovery · ${why}`,
+    })
+    if (ok) {
+      toast.ok(t('discover.toastAdded', { name: tx(j.name) }))
+      setTarget(null)
+      onClose()
+    }
   }
 
   return (
@@ -27,14 +35,14 @@ function AddToJourneyModal({ open, onClose, song, city, why }) {
         setTarget(null)
         onClose()
       }}
-      title={`把《${song?.title}》放进哪段旅程？`}
+      title={t('discover.modalTitle', { name: song?.title })}
       footer={
         <>
           <button type="button" className="btn btn-ghost" onClick={onClose}>
-            取消
+            {t('journeyNew.cancel')}
           </button>
           <button type="button" className="btn btn-primary" onClick={confirm}>
-            ♪ 加入旅程
+            {t('discover.addBtn')}
           </button>
         </>
       }
@@ -52,9 +60,9 @@ function AddToJourneyModal({ open, onClose, song, city, why }) {
                 {j.cover?.kind === 'photo' ? <img src={j.cover.src} alt="" loading="lazy" /> : <span>♪</span>}
               </span>
               <span className="add-journey-info">
-                <b>{j.name}</b>
+                <b>{tx(j.name)}</b>
                 <small>
-                  {j.city} · {j.memories.length} 个时刻
+                  {cityName(j.city)} · {j.memories.length} {t('detail.statMoments')}
                 </small>
               </span>
               <span className="add-journey-check">{target === j.id ? '✓' : ''}</span>
@@ -64,36 +72,39 @@ function AddToJourneyModal({ open, onClose, song, city, why }) {
       ) : (
         <EmptyState
           icon="journey"
-          title="还没有旅程"
-          hint="先创建一段旅程，再把这首歌放进去"
+          title={t('discover.noJourneyTitle')}
+          hint={t('discover.noJourneyHint')}
           action={
             <Link className="btn btn-primary" to="/journeys/new" onClick={onClose}>
-              ＋ 创建旅程
+              {t('journeysPage.newBtn')}
             </Link>
           }
         />
       )}
-      <p className="modal-text">加入后会生成一条记忆草稿（私人），之后可以在旅程里补充地点、照片和故事。</p>
+      <p className="modal-text">{t('discover.draftNote')}</p>
     </Modal>
   )
 }
 
 export function DiscoverHome() {
+  const { t, city: cityName, country: countryName } = useI18n()
+  const store = useStore()
+
   return (
     <div className="page">
       <section className="page-hero grain">
         <div className="page-hero-inner">
-          <h1>在出发前，先听见一座城</h1>
+          <h1>{t('discover.heroTitle')}</h1>
           <p>
-            每座城市都有自己的氛围、地标故事，和只有本地人才懂的私藏歌曲。
+            {t('discover.heroSub1')}
             <br />
-            挑一座城，戴上耳机——旅程从这一刻就开始了。
+            {t('discover.heroSub2')}
           </p>
         </div>
       </section>
 
       <div className="page-body">
-        <SectionHead title="选一座城市" sub="示例内容 · 正式版将接入真实音乐数据" />
+        <SectionHead title={t('discover.pickTitle')} sub={t('discover.pickSub')} />
         <div className="grid grid-2 city-grid">
           {CITY_GUIDES.map((g) => (
             <Link key={g.id} className="city-card" to={`/discover/${g.id}`}>
@@ -106,11 +117,15 @@ export function DiscoverHome() {
                 }}
               />
               <div className="city-card-info">
-                <span className="chip chip-light">{g.country}</span>
-                <h3>{g.city}</h3>
-                <p>{g.tagline}</p>
+                <span className="chip chip-light">{countryName(g.country)}</span>
+                <h3>{cityName(g.city)}</h3>
+                <p>{t(`guide.${g.id}.tagline`)}</p>
                 <small>
-                  ♪ {g.vibe.length} 首氛围歌 · {g.landmarks.length} 个地标故事 · {g.hometownPicks.length} 条本地私藏
+                  {t('discover.countLine', {
+                    x: g.vibe.length,
+                    y: g.landmarks.length,
+                    z: store.hometown.filter((h) => h.city === g.city).length,
+                  })}
                 </small>
               </div>
             </Link>
@@ -123,6 +138,8 @@ export function DiscoverHome() {
 
 export function CityDetail() {
   const { cityId } = useParams()
+  const store = useStore()
+  const { t, tx, city: cityName } = useI18n()
   const guide = guideById(cityId)
   const [picking, setPicking] = useState(null)
 
@@ -132,10 +149,10 @@ export function CityDetail() {
         <div className="page-body">
           <EmptyState
             icon="music"
-            title="还没有这座城市的音乐"
+            title={t('discover.noCityTitle')}
             action={
               <Link className="btn btn-primary" to="/discover">
-                去看看别的城市
+                {t('discover.otherCities')}
               </Link>
             }
           />
@@ -144,28 +161,34 @@ export function CityDetail() {
     )
   }
 
+  const picks = store.hometown.filter((h) => h.city === guide.city)
+
   return (
     <div className="page">
       <div className="city-hero grain" style={{ backgroundImage: `url(${guide.cover})` }}>
         <div className="city-hero-inner">
           <Link className="back-link" to="/discover">
-            ← 所有城市
+            ← {t('discover.pickTitle')}
           </Link>
           <span className="chip chip-light">{guide.country}</span>
-          <h1>{guide.city}</h1>
-          <p className="city-tagline">{guide.tagline}</p>
+          <h1>{cityName(guide.city)}</h1>
+          <p className="city-tagline">{t(`guide.${guide.id}.tagline`)}</p>
         </div>
       </div>
 
       <div className="page-body">
         <div className="city-section">
-          <h2>城市氛围歌单</h2>
-          <p className="sub">出发前听一听，先熟悉这座城的节奏</p>
+          <h2>{t('discover.vibeTitle')}</h2>
+          <p className="sub">{t('discover.vibeSub')}</p>
           <div className="song-stack">
-            {guide.vibe.map((v) => (
-              <SongRow key={v.song.id} song={v.song} sub={v.why} coverSize={56}>
-                <button type="button" className="btn btn-outline btn-small" onClick={() => setPicking({ song: v.song, why: v.why })}>
-                  ＋ 加入旅程
+            {guide.vibe.map((v, i) => (
+              <SongRow key={v.song.id} song={v.song} sub={t(`guide.${guide.id}.v${i + 1}`)} coverSize={56}>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-small"
+                  onClick={() => setPicking({ song: v.song, why: t(`guide.${guide.id}.v${i + 1}`) })}
+                >
+                  {t('discover.addBtn')}
                 </button>
               </SongRow>
             ))}
@@ -173,18 +196,22 @@ export function CityDetail() {
         </div>
 
         <div className="city-section">
-          <h2>地标与歌曲</h2>
-          <p className="sub">站在这里的时候，戴上耳机听这一首</p>
+          <h2>{t('discover.landmarksTitle')}</h2>
+          <p className="sub">{t('discover.landmarksSub')}</p>
           <div className="landmark-grid">
-            {guide.landmarks.map((l) => (
+            {guide.landmarks.map((l, i) => (
               <div className="landmark-card" key={l.place}>
                 <div className="landmark-head">
-                  <b>{l.place}</b>
+                  <b>{t(`guide.${guide.id}.l${i + 1}place`)}</b>
                 </div>
-                <p className="landmark-story">{l.story}</p>
+                <p className="landmark-story">{t(`guide.${guide.id}.l${i + 1}story`)}</p>
                 <SongRow song={l.song} coverSize={46}>
-                  <button type="button" className="btn btn-outline btn-small" onClick={() => setPicking({ song: l.song, why: l.story })}>
-                    ＋ 加入旅程
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-small"
+                    onClick={() => setPicking({ song: l.song, why: t(`guide.${guide.id}.l${i + 1}story`) })}
+                  >
+                    {t('discover.addBtn')}
                   </button>
                 </SongRow>
               </div>
@@ -194,18 +221,22 @@ export function CityDetail() {
 
         <div className="city-section">
           <div className="city-section-head">
-            <h2>本地人的私藏</h2>
+            <h2>{t('discover.localTitle')}</h2>
             <Link className="btn btn-ghost btn-small" to="/hometown">
-              去家乡推荐区看看 →
+              {t('discover.localLink')}
             </Link>
           </div>
-          <p className="sub">来自「家乡推荐」专区 · 只有本地人才懂的宝藏</p>
+          <p className="sub">{t('discover.localSub')}</p>
           <div className="song-stack">
-            {guide.hometownPicks.map((h) => (
-              <SongRow key={h.song.id} song={h.song} sub={`${h.from}（本地人）说：${h.note}`} coverSize={56}>
-                <span className="chip chip-source">家乡推荐</span>
-                <button type="button" className="btn btn-outline btn-small" onClick={() => setPicking({ song: h.song, why: h.note })}>
-                  ＋ 加入旅程
+            {picks.map((h) => (
+              <SongRow key={h.id} song={h.song} sub={`${h.name} · ${tx(h.reason)}`} coverSize={56}>
+                <span className="chip chip-source">{t('discover.localChip')}</span>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-small"
+                  onClick={() => setPicking({ song: h.song, why: tx(h.reason) })}
+                >
+                  {t('discover.addBtn')}
                 </button>
               </SongRow>
             ))}
@@ -213,9 +244,9 @@ export function CityDetail() {
         </div>
 
         <div className="city-cta">
-          <p>听完了？把它变成一段真正的旅程。</p>
+          <p>{t('discover.ctaSub')}</p>
           <Link className="btn btn-primary btn-lg" to={`/journeys/new?city=${guide.id}`}>
-            ♪ 创建一段去{guide.city}的旅程
+            {t('discover.ctaBtn', { city: cityName(guide.city) })}
           </Link>
         </div>
       </div>

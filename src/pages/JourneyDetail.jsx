@@ -3,9 +3,10 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import { useStore } from '../store/store.jsx'
+import { useI18n } from '../i18n/index.jsx'
 import { guideById } from '../data/catalog.js'
 import { CITY_TO_GUIDE } from '../lib/cities.js'
-import { fmtRange, fmtDate, daysBetween } from '../lib/utils.js'
+import { fmtRange, daysBetween } from '../lib/utils.js'
 import {
   Pin,
   Modal,
@@ -22,17 +23,18 @@ import { SongRow } from '../components/ui.jsx'
 import { MapView } from '../components/MapView.jsx'
 import { ReliveModal } from '../components/ReliveModal.jsx'
 
-const TABS = [
-  { id: 'timeline', label: '时间线', icon: <IconTimeline size={16} /> },
-  { id: 'map', label: '地图', icon: <IconMap size={16} /> },
-  { id: 'songs', label: '歌曲', icon: <IconMusic size={16} /> },
-]
-
 export function JourneyDetail() {
   const { id } = useParams()
   const store = useStore()
   const toast = useToast()
   const nav = useNavigate()
+  const { t, tx, city: cityName, country: countryName } = useI18n()
+
+  const TABS = [
+    { id: 'timeline', label: t('detail.tabTimeline'), icon: <IconTimeline size={16} /> },
+    { id: 'map', label: t('detail.tabMap'), icon: <IconMap size={16} /> },
+    { id: 'songs', label: t('detail.tabSongs'), icon: <IconMusic size={16} /> },
+  ]
 
   const journey = store.journeys.find((j) => j.id === id)
 
@@ -59,11 +61,11 @@ export function JourneyDetail() {
         <div className="form-page">
           <EmptyState
             icon="journey"
-            title="没有找到这段旅程"
-            hint="它可能已经被删除了"
+            title={t('ui.noJourneyTitle')}
+            hint={t('ui.noJourneyHint')}
             action={
               <Link className="btn btn-primary" to="/journeys">
-                返回旅程列表
+                {t('ui.backToJourneys')}
               </Link>
             }
           />
@@ -75,6 +77,8 @@ export function JourneyDetail() {
   const guide = guideById(CITY_TO_GUIDE[journey.city])
   const days = daysBetween(journey.startDate, journey.endDate)
   const pubCount = sorted.filter((m) => m.privacy === 'public').length
+  const name = tx(journey.name)
+  const cityLabel = `${cityName(journey.city)}${journey.country ? ` · ${countryName(journey.country)}` : ''}`
 
   return (
     <div className="page page-detail">
@@ -88,30 +92,27 @@ export function JourneyDetail() {
       >
         <div className="detail-hero-inner">
           <Link className="back-link" to="/journeys">
-            ← 我的旅程
+            {t('detail.back')}
           </Link>
           <div className="detail-hero-main">
-            <span className="chip chip-light">
-              {journey.city}
-              {journey.country ? ` · ${journey.country}` : ''}
-            </span>
-            <h1>{journey.name}</h1>
+            <span className="chip chip-light">{cityLabel}</span>
+            <h1>{name}</h1>
             <div className="detail-dates">
               <Pin size={13} color="#F6F1E8" />
               <span>
-                {fmtRange(journey.startDate, journey.endDate)} · 共 {days} 天
+                {fmtRange(journey.startDate, journey.endDate)} · {t('detail.days', { n: days })}
               </span>
             </div>
-            {journey.description ? <p className="detail-desc">{journey.description}</p> : null}
+            {tx(journey.description) ? <p className="detail-desc">{tx(journey.description)}</p> : null}
             <div className="detail-stats">
-              <StatChip v={sorted.length} label="个时刻" />
-              <StatChip v={sorted.filter((m) => m.song).length} label="首歌" />
-              <StatChip v={days} label="天旅程" />
-              <StatChip v={pubCount} label="条公开" />
+              <StatChip v={sorted.length} label={t('detail.statMoments')} />
+              <StatChip v={sorted.filter((m) => m.song).length} label={t('detail.statSongs')} />
+              <StatChip v={days} label={t('detail.statDays')} />
+              <StatChip v={pubCount} label={t('detail.statPublic')} />
             </div>
             <div className="detail-actions">
               <Link className="btn btn-light btn-lg" to={`/journeys/${journey.id}/add`}>
-                ＋ 记录时刻
+                {t('detail.addMemory')}
               </Link>
               <button
                 type="button"
@@ -119,15 +120,15 @@ export function JourneyDetail() {
                 disabled={!sorted.length}
                 onClick={() => setRelive(true)}
               >
-                ▶ 重温旅程
+                {t('detail.relive')}
               </button>
               {guide ? (
                 <Link className="btn btn-ghost-light btn-lg" to={`/discover/${guide.id}`}>
-                  ♪ 听见{guide.city}
+                  {t('detail.hearCity', { city: cityName(guide.city) })}
                 </Link>
               ) : (
                 <Link className="btn btn-ghost-light btn-lg" to="/discover">
-                  ♪ 发现城市音乐
+                  {t('detail.discoverMusic')}
                 </Link>
               )}
             </div>
@@ -137,16 +138,16 @@ export function JourneyDetail() {
 
       <div className="detail-body">
         <div className="tabs">
-          {TABS.map((t) => (
-            <button key={t.id} type="button" className={`tab ${tab === t.id ? 'on' : ''}`} onClick={() => setTab(t.id)}>
-              {t.icon}
-              {t.label}
-              {t.id === 'songs' && sorted.length ? ` ${sorted.length}` : ''}
+          {TABS.map((x) => (
+            <button key={x.id} type="button" className={`tab ${tab === x.id ? 'on' : ''}`} onClick={() => setTab(x.id)}>
+              {x.icon}
+              {x.label}
+              {x.id === 'songs' && sorted.length ? ` ${sorted.length}` : ''}
             </button>
           ))}
           <button type="button" className="tab tab-danger" onClick={() => setAskDel(true)}>
             <IconTrash size={15} />
-            删除旅程
+            {t('detail.deleteJourney')}
           </button>
         </div>
 
@@ -163,11 +164,11 @@ export function JourneyDetail() {
           ) : (
             <EmptyState
               icon="memory"
-              title="还没有记录任何时刻"
-              hint="把第一首歌放进这段旅程吧"
+              title={t('detail.emptyMemTitle')}
+              hint={t('detail.emptyMemHint')}
               action={
                 <Link className="btn btn-primary" to={`/journeys/${journey.id}/add`}>
-                  ＋ 添加记忆
+                  {t('detail.emptyMemCta')}
                 </Link>
               }
             />
@@ -177,18 +178,23 @@ export function JourneyDetail() {
           (points.length ? (
             <MapView points={points} />
           ) : (
-            <EmptyState icon="map" title="地图上还没有图钉" hint="给记忆加上地点，这里就会出现一颗图钉" />
+            <EmptyState icon="map" title={t('detail.emptyMapTitle')} hint={t('detail.emptyMapHint')} />
           ))}
 
         {tab === 'songs' &&
           (sorted.length ? (
             <div className="song-list">
               {sorted.map((m) => (
-                <SongRow key={m.id} song={m.song} sub={`${fmtDate(m.date)} · ${m.location?.name || ''}`} coverSize={52} />
+                <SongRow
+                  key={m.id}
+                  song={m.song}
+                  sub={`${fmtRange(m.date, m.date)} · ${tx(m.location?.name) || ''}`}
+                  coverSize={52}
+                />
               ))}
             </div>
           ) : (
-            <EmptyState icon="music" title="这段旅程还没有歌" hint="去「发现城市」听一听，或者直接记录一个时刻" />
+            <EmptyState icon="music" title={t('detail.emptySongsTitle')} hint={t('detail.emptySongsHint')} />
           ))}
       </div>
 
@@ -197,27 +203,29 @@ export function JourneyDetail() {
       <Modal
         open={askDel}
         onClose={() => setAskDel(false)}
-        title="删除这段旅程？"
+        title={t('detail.deleteTitle')}
         footer={
           <>
             <button type="button" className="btn btn-ghost" onClick={() => setAskDel(false)}>
-              再想想
+              {t('detail.keep')}
             </button>
             <button
               type="button"
               className="btn btn-danger-solid"
-              onClick={() => {
-                store.deleteJourney(journey.id)
-                toast.ok(`已删除「${journey.name}」`)
-                nav('/journeys')
+              onClick={async () => {
+                const ok = await store.deleteJourney(journey.id)
+                if (ok) {
+                  toast.ok(t('detail.toastDeleted', { name }))
+                  nav('/journeys')
+                }
               }}
             >
-              删除
+              {t('detail.del')}
             </button>
           </>
         }
       >
-        <p className="modal-text">「{journey.name}」里的 {sorted.length} 段记忆会一起被删除，无法恢复。</p>
+        <p className="modal-text">{t('detail.deleteBody', { name, n: sorted.length })}</p>
       </Modal>
     </div>
   )

@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from 'react'
 import { uid } from '../lib/utils.js'
+import { useI18n } from '../i18n/index.jsx'
 
 /* ---------------- 图标 ---------------- */
 
@@ -142,16 +143,18 @@ export const LogoMark = ({ size = 30 }) => (
 /* ---------------- 歌曲相关 ---------------- */
 
 export function SongCover({ song, size = 48, radius = 10, className = '' }) {
+  const { t } = useI18n()
   const [err, setErr] = useState(false)
   const s = song || {}
   const style = { width: size, height: size, borderRadius: radius }
+  const useI18nAlt = (title) => (title ? `${title} ${t('ui.coverAlt')}` : t('ui.coverAlt'))
   if (s.cover && !err) {
     return (
       <img
         className={`song-cover ${className}`}
         style={style}
         src={s.cover}
-        alt={s.title ? `${s.title} 封面` : '歌曲封面'}
+        alt={useI18nAlt(s.title)}
         loading="lazy"
         onError={() => setErr(true)}
       />
@@ -176,12 +179,13 @@ export function Vinyl({ song, size = 120, spin = false }) {
 }
 
 export function SongRow({ song, sub, children, coverSize = 52, className = '' }) {
+  const { t } = useI18n()
   const s = song || {}
   return (
     <div className={`song-row ${className}`}>
       <SongCover song={s} size={coverSize} />
       <div className="song-row-main">
-        <div className="song-row-title">{s.title || '未命名歌曲'}</div>
+        <div className="song-row-title">{s.title || t('memory.untitledSong')}</div>
         <div className="song-row-artist">{s.artist || ''}</div>
         {sub ? <div className="song-row-sub">{sub}</div> : null}
       </div>
@@ -191,7 +195,7 @@ export function SongRow({ song, sub, children, coverSize = 52, className = '' })
           href={s.url}
           target="_blank"
           rel="noreferrer"
-          title="在 Spotify 搜索这首歌"
+          title={t('ui.songLink')}
           onClick={(e) => e.stopPropagation()}
         >
           <IconLink size={15} />
@@ -217,18 +221,20 @@ export function Pin({ size = 15, color = 'var(--brand)' }) {
 }
 
 export function PrivacyBadge({ privacy }) {
+  const { t } = useI18n()
   const pub = privacy === 'public'
   return (
     <span className={`badge ${pub ? 'badge-public' : 'badge-private'}`}>
       {pub ? <IconGlobe size={12} /> : <IconLock size={12} />}
-      {pub ? '公开' : '私人'}
+      {pub ? t('privacy.public') : t('privacy.private')}
     </span>
   )
 }
 
 export function PrivacyToggle({ value, onChange }) {
+  const { t } = useI18n()
   return (
-    <div className={`privacy-toggle ${value === 'public' ? 'is-public' : ''}`} role="radiogroup" aria-label="记忆隐私">
+    <div className={`privacy-toggle ${value === 'public' ? 'is-public' : ''}`} role="radiogroup" aria-label="memory privacy">
       <button
         type="button"
         role="radio"
@@ -237,7 +243,7 @@ export function PrivacyToggle({ value, onChange }) {
         onClick={() => onChange('private')}
       >
         <IconLock size={13} />
-        私人
+        {t('privacy.private')}
       </button>
       <button
         type="button"
@@ -247,7 +253,7 @@ export function PrivacyToggle({ value, onChange }) {
         onClick={() => onChange('public')}
       >
         <IconGlobe size={13} />
-        公开
+        {t('privacy.public')}
       </button>
     </div>
   )
@@ -313,6 +319,7 @@ export function Field({ label, hint, required, children }) {
 /* ---------------- 弹窗 / 提示 / 空状态 ---------------- */
 
 export function Modal({ open, onClose, title, children, footer, wide = false }) {
+  const { t } = useI18n()
   useEffect(() => {
     if (!open) return
     const onKey = (e) => {
@@ -332,7 +339,7 @@ export function Modal({ open, onClose, title, children, footer, wide = false }) 
       <div className={`modal ${wide ? 'modal-wide' : ''}`} role="dialog" aria-modal="true">
         <div className="modal-head">
           <h3>{title}</h3>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="关闭">
+          <button type="button" className="icon-btn" onClick={onClose} aria-label={t('ui.closeAria')}>
             ✕
           </button>
         </div>

@@ -26,3 +26,15 @@ export const CITY_TO_GUIDE = {
   成都: 'chengdu',
   巴塞罗那: 'barcelona',
 }
+
+// 英文界面下用户可能输入英文城市名，保存时归一到中文基准名
+const CITY_ALIASES = { Kyoto: '京都', Taipei: '台北', Chengdu: '成都', Barcelona: '巴塞罗那' }
+
+export function canonCity(name, locale) {
+  if (!name) return ''
+  if (locale === 'en' && CITY_ALIASES[name]) return CITY_ALIASES[name]
+  return name
+}
+
+// 国家/地区候选（数据值，表单中按中文基准名保存）
+export const COUNTRY_OPTIONS = ['中国', '日本', '西班牙', '中国台湾', '冰岛', '意大利', '法国', '韩国', '泰国', '美国']

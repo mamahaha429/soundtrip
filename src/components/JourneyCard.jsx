@@ -2,21 +2,25 @@
 
 import { useState } from 'react'
 import { useStore } from '../store/store.jsx'
+import { useI18n } from '../i18n/index.jsx'
 import { fmtRange, daysBetween } from '../lib/utils.js'
 import { Modal, Vinyl, IconTrash, useToast } from './ui.jsx'
 
 export function JourneyCard({ journey, onOpen }) {
   const store = useStore()
   const toast = useToast()
+  const { t, tx, city, country } = useI18n()
   const [askDel, setAskDel] = useState(false)
 
   const memCount = journey.memories.length
   const pubCount = journey.memories.filter((m) => m.privacy === 'public').length
   const days = daysBetween(journey.startDate, journey.endDate)
+  const name = tx(journey.name)
+  const cityLabel = `${city(journey.city)}${journey.country ? ` · ${country(journey.country)}` : ''}`
 
   return (
     <article className="journey-card">
-      <button type="button" className="journey-cover" onClick={onOpen} aria-label={`打开旅程：${journey.name}`}>
+      <button type="button" className="journey-cover" onClick={onOpen} aria-label={`${t('journeyCard.open')} ${name}`}>
         {journey.cover?.kind === 'photo' ? (
           <img
             src={journey.cover.src}
@@ -31,28 +35,25 @@ export function JourneyCard({ journey, onOpen }) {
             <Vinyl size={58} />
           </div>
         )}
-        <span className="journey-city">
-          {journey.city}
-          {journey.country ? ` · ${journey.country}` : ''}
-        </span>
-        <span className="journey-days">{days} 天</span>
+        <span className="journey-city">{cityLabel}</span>
+        <span className="journey-days">{t('journeyCard.days', { n: days })}</span>
       </button>
 
       <div className="journey-body">
-        <h3 className="journey-name">{journey.name}</h3>
+        <h3 className="journey-name">{name}</h3>
         <div className="journey-dates">{fmtRange(journey.startDate, journey.endDate)}</div>
         <div className="journey-stats">
-          <span>♪ {memCount} 个时刻</span>
-          {pubCount > 0 ? <span className="muted">· {pubCount} 条公开</span> : null}
+          <span>{t('journeyCard.momentCount', { n: memCount })}</span>
+          {pubCount > 0 ? <span className="muted">{t('journeyCard.publicCount', { n: pubCount })}</span> : null}
         </div>
         <div className="journey-foot">
           <button type="button" className="btn btn-outline btn-small" onClick={onOpen}>
-            打开旅程 →
+            {t('journeyCard.open')}
           </button>
           <button
             type="button"
             className="icon-btn icon-btn-danger"
-            aria-label="删除旅程"
+            aria-label={t('journeyCard.delAria')}
             onClick={(e) => {
               e.stopPropagation()
               setAskDel(true)
@@ -66,29 +67,27 @@ export function JourneyCard({ journey, onOpen }) {
       <Modal
         open={askDel}
         onClose={() => setAskDel(false)}
-        title="删除这段旅程？"
+        title={t('journeyCard.deleteTitle')}
         footer={
           <>
             <button type="button" className="btn btn-ghost" onClick={() => setAskDel(false)}>
-              再想想
+              {t('journeyCard.keep')}
             </button>
             <button
               type="button"
               className="btn btn-danger-solid"
-              onClick={() => {
-                store.deleteJourney(journey.id)
+              onClick={async () => {
+                const ok = await store.deleteJourney(journey.id)
                 setAskDel(false)
-                toast.ok(`已删除「${journey.name}」`)
+                if (ok) toast.ok(t('journeyCard.toastDeleted', { name }))
               }}
             >
-              删除
+              {t('journeyCard.del')}
             </button>
           </>
         }
       >
-        <p className="modal-text">
-          「{journey.name}」里的 {memCount} 段记忆会一起被删除，无法恢复。
-        </p>
+        <p className="modal-text">{t('journeyCard.deleteBody', { name, n: memCount })}</p>
       </Modal>
     </article>
   )

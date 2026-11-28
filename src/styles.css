@@ -572,6 +572,39 @@ button {
   margin-left: auto;
 }
 
+/* 语言切换 */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease;
+}
+
+.lang-switch:hover {
+  border-color: var(--brand);
+}
+
+.lang-switch span {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+  transition: all 0.15s ease;
+}
+
+.lang-switch span.on {
+  background: var(--brand);
+  color: #fff8f2;
+  box-shadow: 0 2px 8px rgba(201, 95, 63, 0.35);
+}
+
 .nav-link {
   padding: 7px 12px;
   border-radius: 999px;

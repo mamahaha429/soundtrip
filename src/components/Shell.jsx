@@ -1,19 +1,21 @@
-// 页面外壳：顶部导航（桌面）+ 底部导航（移动）+ 页脚
+// 页面外壳：顶部导航（桌面）+ 底部导航（移动）+ 语言切换 + 页脚
 
 import { useEffect } from 'react'
 import { NavLink, Link, Outlet, useLocation } from 'react-router-dom'
+import { useI18n } from '../i18n/index.jsx'
 import { LogoMark, IconHome, IconLuggage, IconHeadphones, IconHouseHeart, IconWave } from './ui.jsx'
-
-const NAV = [
-  { to: '/', label: '首页', icon: <IconHome size={20} /> },
-  { to: '/journeys', label: '我的旅程', icon: <IconLuggage size={20} /> },
-  { to: '/discover', label: '发现城市', icon: <IconHeadphones size={20} /> },
-  { to: '/hometown', label: '家乡推荐', icon: <IconHouseHeart size={20} /> },
-  { to: '/moments', label: '大家的声音', icon: <IconWave size={20} /> },
-]
 
 export function Shell() {
   const { pathname } = useLocation()
+  const { t, locale, toggle } = useI18n()
+
+  const NAV = [
+    { to: '/', label: t('nav.home'), icon: <IconHome size={20} /> },
+    { to: '/journeys', label: t('nav.journeys'), icon: <IconLuggage size={20} /> },
+    { to: '/discover', label: t('nav.discover'), icon: <IconHeadphones size={20} /> },
+    { to: '/hometown', label: t('nav.hometown'), icon: <IconHouseHeart size={20} /> },
+    { to: '/moments', label: t('nav.moments'), icon: <IconWave size={20} /> },
+  ]
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -26,8 +28,8 @@ export function Shell() {
           <Link to="/" className="nav-logo">
             <LogoMark />
             <span className="nav-logo-text">
-              声旅
-              <em>SoundTrip</em>
+              {t('brand.name')}
+              <em>{t('brand.sub')}</em>
             </span>
           </Link>
           <nav className="nav-links">
@@ -38,8 +40,18 @@ export function Shell() {
             ))}
           </nav>
           <Link className="btn btn-primary btn-small nav-cta" to="/journeys/new">
-            ＋ 新旅程
+            {t('nav.new')}
           </Link>
+          <button
+            type="button"
+            className="lang-switch"
+            onClick={toggle}
+            aria-label="中文 / English" /* i18n-ok: 语言名称 */
+            title="中文 / English" /* i18n-ok: 语言名称 */
+          >
+            <span className={locale === 'zh' ? 'on' : ''}>中</span>{/* i18n-ok: 语言切换标识 */}
+            <span className={locale === 'en' ? 'on' : ''}>EN</span>
+          </button>
         </div>
       </header>
 
@@ -52,10 +64,10 @@ export function Shell() {
           <div className="footer-brand">
             <LogoMark size={26} />
             <span>
-              声旅 <em>SoundTrip</em>
+              {t('brand.name')} <em>{t('brand.sub')}</em>
             </span>
           </div>
-          <p className="footer-tag">让每段旅程都有自己的声音</p>
+          <p className="footer-tag">{t('footer.tag')}</p>
           <div className="footer-links">
             {NAV.map((n) => (
               <Link key={n.to} to={n.to}>
@@ -63,7 +75,7 @@ export function Shell() {
               </Link>
             ))}
           </div>
-          <p className="footer-note">MVP 演示原型 · 以记录为主 · 数据保存在你的浏览器里</p>
+          <p className="footer-note">{t('footer.note')}</p>
         </div>
       </footer>
 

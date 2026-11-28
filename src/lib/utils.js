@@ -1,5 +1,7 @@
 // ---------- 通用工具 ----------
 
+import { getLocale } from './locale.js'
+
 export const uid = (p = 'id') =>
   `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
 
@@ -12,7 +14,8 @@ export function parseDate(iso) {
 export const fmtDate = (iso) => {
   const d = parseDate(iso)
   if (!d) return ''
-  return new Intl.DateTimeFormat('zh-CN', {
+  const locale = getLocale() === 'en' ? 'en-US' : 'zh-CN'
+  return new Intl.DateTimeFormat(locale, {
     month: 'long',
     day: 'numeric',
     weekday: 'short',
@@ -29,13 +32,14 @@ export const fmtRange = (a, b) => {
   const da = parseDate(a)
   const db = parseDate(b)
   if (!da || !db) return ''
-  if (a === b) return new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }).format(da)
-  const left = new Intl.DateTimeFormat('zh-CN', {
+  const locale = getLocale() === 'en' ? 'en-US' : 'zh-CN'
+  if (a === b) return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: 'numeric' }).format(da)
+  const left = new Intl.DateTimeFormat(locale, {
     year: da.getFullYear() === db.getFullYear() ? undefined : 'numeric',
     month: 'short',
     day: 'numeric',
   }).format(da)
-  const right = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'short', day: 'numeric' }).format(db)
+  const right = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric' }).format(db)
   return `${left} – ${right}`
 }
 

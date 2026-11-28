@@ -4,11 +4,12 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { SEED_JOURNEYS, SEED_MOMENTS, SEED_HOMETOWN, SEED_LYRICS } from '../data/seed.js'
 import { SONGS } from '../data/catalog.js'
+import ZH from '../i18n/zh.js'
 import { uid, todayISO } from '../lib/utils.js'
 import { cityCoords } from '../lib/cities.js'
 
 const KEY = 'soundtrip:db:v1'
-const DB_VERSION = 3
+const DB_VERSION = 4
 
 function freshDb() {
   return JSON.parse(
@@ -25,6 +26,16 @@ function freshDb() {
 // 旧数据升级：
 // v1→v2 给示例记忆补上歌词（只补已知的示例记忆，不影响用户自建内容）
 // v2→v3 把占位封面/链接升级为 Apple Music 曲库的真实封面与链接（按 歌名+歌手 匹配）
+// v3→v4 把示例内容文字换成 't:content.xxx' 内容键，支持中英双语渲染（仅当文字仍是中文原文时替换；用户改过的内容保留）
+const MEM_MAP = {
+  'm-kyoto-1': 'jKyoto.m1', 'm-kyoto-2': 'jKyoto.m2', 'm-kyoto-3': 'jKyoto.m3', 'm-kyoto-4': 'jKyoto.m4',
+  'm-taipei-1': 'jTaipei.m1', 'm-taipei-2': 'jTaipei.m2', 'm-taipei-3': 'jTaipei.m3',
+  'm-dali-1': 'jDali.m1', 'm-dali-2': 'jDali.m2',
+}
+const MOMENT_MAP = { 'pt-1': 'p1', 'pt-2': 'p2', 'pt-3': 'p3', 'pt-4': 'p4' }
+const HOME_MAP = { 'h-1': 'h1', 'h-2': 'h2', 'h-3': 'h3', 'h-4': 'h4', 'h-5': 'h5', 'h-6': 'h6' }
+const JOURNEY_FIELDS = { 'j-kyoto': 'jKyoto', 'j-taipei': 'jTaipei', 'j-dali': 'jDali' }
+
 function migrate(db) {
   if (db.v < 2) {
     const patch = (jid, mid, lyrics) => {
@@ -50,6 +61,42 @@ function migrate(db) {
     db.moments?.forEach((m) => upgrade(m.song))
     db.hometown?.forEach((h) => upgrade(h.song))
     db.v = 3
+  }
+  if (db.v < 4) {
+    const zhContent = ZH.content
+    const orig = (key) => key.split('.').reduce((o, k) => (o == null ? undefined : o[k]), zhContent)
+    // 仅当字段值仍是中文原文时，替换为内容键（用户修改过的不动）
+    const tokenize = (obj, field, key) => {
+      if (!obj || typeof obj[field] !== 'string') return
+      const o = orig(key)
+      if (o && obj[field] === o) obj[field] = `t:content.${key}`
+    }
+    db.journeys?.forEach((j) => {
+      const base = JOURNEY_FIELDS[j.id]
+      if (base) {
+        tokenize(j, 'name', `${base}.name`)
+        tokenize(j, 'description', `${base}.desc`)
+      }
+      j.memories?.forEach((m) => {
+        const mb = MEM_MAP[m.id]
+        if (!mb) return
+        tokenize(m, 'story', `${mb}.story`)
+        tokenize(m, 'lyrics', `${mb}.lyrics`)
+        tokenize(m.location, 'name', `${mb}.place`)
+        tokenize(m.song, 'note', `${mb}.note`)
+      })
+    })
+    db.moments?.forEach((m) => {
+      const mb = MOMENT_MAP[m.id]
+      if (!mb) return
+      tokenize(m, 'story', `moments.${mb}.story`)
+      tokenize(m.location, 'name', `moments.${mb}.place`)
+    })
+    db.hometown?.forEach((h) => {
+      const hb = HOME_MAP[h.id]
+      if (hb) tokenize(h, 'reason', `hometown.${hb}.reason`)
+    })
+    db.v = 4
   }
   return db
 }

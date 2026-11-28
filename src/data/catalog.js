@@ -152,110 +152,80 @@ const G = (id) => {
   return s ? { id: s.id, title: s.title, artist: s.artist, cover: s.cover, url: s.url } : null
 }
 
+// 城市指南：tagline / why / 地标与故事的文字以 't:guide.xxx' 键存储（中文在 i18n/zh.js，英文在 i18n/en.js）
 const RAW_GUIDES = [
   {
     id: 'kyoto',
     city: '京都',
     country: '日本',
-    tagline: '古都的安静，是能听见的',
+    tagline: 't:guide.kyoto.tagline',
     cover: 'https://picsum.photos/seed/city-kyoto/1200/600',
     vibe: [
-      { song: G('mcl'), why: '清晨的寺院、黄昏的石板路，都像这首曲子的留白。京都是一座适合带着耳机散步的城。' },
-      { song: G('lemon'), why: '平成时代最后一首国民歌。在鸭川边听，会有一种温柔的乡愁。' },
-      { song: G('therose'), why: '适合在岚山的咖啡馆里，配一杯抹茶和窗外的绿。' },
-      { song: G('anona'), why: '一响起就是宫崎骏的世界。古寺的苔与动画里的夏天，只隔着一层薄薄的结界。' },
+      { song: G('mcl'), why: 't:guide.kyoto.v1' },
+      { song: G('lemon'), why: 't:guide.kyoto.v2' },
+      { song: G('therose'), why: 't:guide.kyoto.v3' },
+      { song: G('anona'), why: 't:guide.kyoto.v4' },
     ],
     landmarks: [
-      {
-        place: '伏见稻荷大社 · 千本鸟居',
-        song: G('ito'),
-        story: '鸟居的红，像人与神之间的红线。穿过一千座鸟居的时候，耳机里放着《糸》——缘分这件事，中岛美雪早就写透了。',
-      },
-      {
-        place: '哲学之道',
-        song: G('sunrise'),
-        story: '哲学之道的清晨属于跑步的人和不着急的人。在小店吃一块豆大福，听诺拉·琼斯唱到天亮。',
-      },
+      { place: 't:guide.kyoto.l1place', song: G('ito'), story: 't:guide.kyoto.l1story' },
+      { place: 't:guide.kyoto.l2place', song: G('sunrise'), story: 't:guide.kyoto.l2story' },
     ],
   },
   {
     id: 'taipei',
     city: '台北',
     country: '中国台湾',
-    tagline: '雨停之后，城市是慢的',
+    tagline: 't:guide.taipei.tagline',
     cover: 'https://picsum.photos/seed/city-taipei/1200/600',
     vibe: [
-      { song: G('jiufen'), why: '山城、浓雾、亮灯的一刻。陈绮贞把九份唱成了一杯热咖啡——去之前要听，去之后更要听。' },
-      { song: G('manlinghun'), why: '台北的节奏藏在巷子里：豆浆店、旧书店、凌晨的诚品。慢一点，才听得见。' },
-      { song: G('baobei'), why: '台北的温柔像张悬的声音——轻轻的，但很确定。' },
-      { song: G('taibei'), why: '写给这座城市的一封信。你会在转角、天桥或捷运站，突然听懂某一句。' },
+      { song: G('jiufen'), why: 't:guide.taipei.v1' },
+      { song: G('manlinghun'), why: 't:guide.taipei.v2' },
+      { song: G('baobei'), why: 't:guide.taipei.v3' },
+      { song: G('taibei'), why: 't:guide.taipei.v4' },
     ],
     landmarks: [
-      {
-        place: '淡水 · 淡江中学',
-        song: G('secret'),
-        story: '走过红砖墙，想象琴房里有一段不能说的秘密。淡水的夕阳把天空分成两层，像电影里最经典的那个镜头。',
-      },
-      {
-        place: '平溪 · 天灯',
-        song: G('qingtian'),
-        story: '「从前从前，有个人爱你很久」——天灯升起的时候，整条老街都在唱这一句。',
-      },
+      { place: 't:guide.taipei.l1place', song: G('secret'), story: 't:guide.taipei.l1story' },
+      { place: 't:guide.taipei.l2place', song: G('qingtian'), story: 't:guide.taipei.l2story' },
     ],
   },
   {
     id: 'chengdu',
     city: '成都',
     country: '中国',
-    tagline: '在成都，时间是可以借的',
+    tagline: 't:guide.chengdu.tagline',
     cover: 'https://picsum.photos/seed/city-chengdu/1200/600',
     vibe: [
-      { song: G('chengdu'), why: '玉林路的小酒馆、深夜的烧烤摊。赵雷唱的就是成都的市井，也是成都的温柔。' },
-      { song: G('jiew'), why: '在人民公园的鹤鸣茶社坐一下午，你就懂了：在成都，时间是可以借的，也可以不还。' },
-      { song: G('nanshannan'), why: '小酒馆里总有人点这首歌。成都的民谣，是市井里的诗。' },
+      { song: G('chengdu'), why: 't:guide.chengdu.v1' },
+      { song: G('jiew'), why: 't:guide.chengdu.v2' },
+      { song: G('nanshannan'), why: 't:guide.chengdu.v3' },
     ],
     landmarks: [
-      {
-        place: '人民公园 · 鹤鸣茶社',
-        song: G('jiew'),
-        story: '开了快一百年的茶社，掏耳朵的师傅和盖碗茶都没变过。坐一下午，你就明白了什么叫「安逸」。',
-      },
-      {
-        place: '玉林路 · 小酒馆',
-        song: G('chengdu'),
-        story: '成都 livehouse 的传奇。歌里唱的那扇门后面，是三十年没熄过灯的现场音乐。',
-      },
+      { place: 't:guide.chengdu.l1place', song: G('jiew'), story: 't:guide.chengdu.l1story' },
+      { place: 't:guide.chengdu.l2place', song: G('chengdu'), story: 't:guide.chengdu.l2story' },
     ],
   },
   {
     id: 'barcelona',
     city: '巴塞罗那',
     country: '西班牙',
-    tagline: '直线属于人类，曲线属于上帝',
+    tagline: 't:guide.barcelona.tagline',
     cover: 'https://picsum.photos/seed/city-barcelona/1200/600',
     vibe: [
-      { song: G('barcelona'), why: '皇后乐队主唱与歌剧女高音的世纪合唱。这座城的名字，本身就是一首歌。' },
-      { song: G('vivalavida'), why: '这张专辑就是在巴塞罗那录的。圣家堂的光、兰布拉的人潮，都藏在这首歌的弦乐里。' },
-      { song: G('megustas'), why: '兰布拉大道上什么都有：卖花人、街头艺人、踢球的小孩。像这首歌一样热闹，也像这座城一样自由。' },
-      { song: G('malamente'), why: '从巴塞罗那走向世界的姑娘，把弗拉明戈的节拍带给了全世界。' },
+      { song: G('barcelona'), why: 't:guide.barcelona.v1' },
+      { song: G('vivalavida'), why: 't:guide.barcelona.v2' },
+      { song: G('megustas'), why: 't:guide.barcelona.v3' },
+      { song: G('malamente'), why: 't:guide.barcelona.v4' },
     ],
     landmarks: [
-      {
-        place: '圣家堂',
-        song: G('barcelona'),
-        story: '在彩色光柱里站了很久。高迪说直线属于人类，曲线属于上帝——这首歌的旋律，大概就是那种曲线。',
-      },
-      {
-        place: '老城区 · 哥特区',
-        song: G('malamente'),
-        story: '哥特区的巷子窄得刚好能听见彼此。傍晚的吉他声从窗子里漏出来，配这一首刚刚好。',
-      },
+      { place: 't:guide.barcelona.l1place', song: G('barcelona'), story: 't:guide.barcelona.l1story' },
+      { place: 't:guide.barcelona.l2place', song: G('malamente'), story: 't:guide.barcelona.l2story' },
     ],
   },
 ]
 
 export const CITY_GUIDES = RAW_GUIDES.map((g) => ({
   ...g,
+  tagline: g.tagline,
   vibe: g.vibe.filter((v) => v.song),
   landmarks: g.landmarks.filter((l) => l.song),
 }))

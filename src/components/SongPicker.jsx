@@ -4,10 +4,12 @@ import { useMemo, useState } from 'react'
 import { TAG_LABELS } from '../data/catalog.js'
 import { spotifyUrl, hashSeed } from '../lib/utils.js'
 import { lookupSong } from '../lib/music.js'
+import { useI18n } from '../i18n/index.jsx'
 import { SongCover, IconSearch, useToast } from './ui.jsx'
 
 export function SongPicker({ catalog, value, onChange }) {
   const toast = useToast()
+  const { t } = useI18n()
   const [q, setQ] = useState('')
   const [tag, setTag] = useState('all')
   const [customOpen, setCustomOpen] = useState(false)
@@ -17,7 +19,7 @@ export function SongPicker({ catalog, value, onChange }) {
 
   const tags = useMemo(() => {
     const present = new Set(catalog.map((s) => s.tag))
-    return ['all', ...Object.keys(TAG_LABELS).filter((t) => present.has(t))]
+    return ['all', ...Object.keys(TAG_LABELS).filter((x) => present.has(x))]
   }, [catalog])
 
   const list = useMemo(() => {
@@ -30,16 +32,17 @@ export function SongPicker({ catalog, value, onChange }) {
   }, [q, tag, catalog])
 
   const useCustom = async () => {
-    if (!cTitle.trim()) return toast.warn('填上歌名')
+    if (!cTitle.trim()) return toast.warn(t('picker.toastTitle'))
     setLooking(true)
     const found = await lookupSong(cTitle.trim(), cArtist.trim())
     setLooking(false)
     const id = `custom-${hashSeed(cTitle + cArtist)}`
+    const artist = cArtist.trim() || t('picker.unknownArtist')
     const song = found?.cover
-      ? { id, title: cTitle.trim(), artist: cArtist.trim() || '未知歌手', cover: found.cover, url: found.url || spotifyUrl(cTitle, cArtist) }
-      : { id, title: cTitle.trim(), artist: cArtist.trim() || '未知歌手', cover: '', url: spotifyUrl(cTitle, cArtist) }
+      ? { id, title: cTitle.trim(), artist, cover: found.cover, url: found.url || spotifyUrl(cTitle, cArtist) }
+      : { id, title: cTitle.trim(), artist, cover: '', url: spotifyUrl(cTitle, cArtist) }
     onChange(song)
-    toast.ok(found?.cover ? `已在 Apple Music 曲库找到《${found.matched || cTitle.trim()}》♪` : '曲库里没有它，但你的记忆里可以有 ♪')
+    toast.ok(found?.cover ? t('picker.toastFound', { name: found.matched || cTitle.trim() }) : t('picker.toastNotFound'))
     setCustomOpen(false)
     setCTitle('')
     setCArtist('')
@@ -53,23 +56,23 @@ export function SongPicker({ catalog, value, onChange }) {
           className="input"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="搜索歌曲或歌手，比如「陈绮贞」"
-          aria-label="搜索歌曲"
+          placeholder={t('picker.ph')}
+          aria-label={t('picker.ph')}
         />
       </div>
 
       <div className="picker-tags">
-        {tags.map((t) => (
+        {tags.map((x) => (
           <button
-            key={t}
+            key={x}
             type="button"
-            className={`picker-tag ${tag === t ? 'on' : ''}`}
-            onClick={() => setTag(t)}
+            className={`picker-tag ${tag === x ? 'on' : ''}`}
+            onClick={() => setTag(x)}
           >
-            {t === 'all' ? '全部' : TAG_LABELS[t]}
+            {x === 'all' ? t('picker.all') : t(`tag.${x}`)}
           </button>
         ))}
-        <span className="picker-count">共 {catalog.length} 首</span>
+        <span className="picker-count">{t('picker.count', { n: catalog.length })}</span>
       </div>
 
       <div className="picker-list">
@@ -85,10 +88,10 @@ export function SongPicker({ catalog, value, onChange }) {
               <b>{s.title}</b>
               <small>{s.artist}</small>
             </span>
-            <span className="picker-item-add">{value?.id === s.id ? '已选 ✓' : '选择'}</span>
+            <span className="picker-item-add">{value?.id === s.id ? t('picker.selected') : t('picker.pick')}</span>
           </button>
         ))}
-        {!list.length ? <div className="picker-empty">没有找到「{q}」，试试其他关键词，或自己在下面输入</div> : null}
+        {!list.length ? <div className="picker-empty">{t('picker.empty', { q })}</div> : null}
       </div>
 
       <div className="picker-custom">
@@ -98,7 +101,7 @@ export function SongPicker({ catalog, value, onChange }) {
               className="input"
               value={cTitle}
               onChange={(e) => setCTitle(e.target.value)}
-              placeholder="歌名 *"
+              placeholder={t('picker.cTitle')}
               maxLength={60}
               onKeyDown={(e) => e.key === 'Enter' && useCustom()}
             />
@@ -106,21 +109,21 @@ export function SongPicker({ catalog, value, onChange }) {
               className="input"
               value={cArtist}
               onChange={(e) => setCArtist(e.target.value)}
-              placeholder="歌手 / 乐队（可选）"
+              placeholder={t('picker.cArtist')}
               maxLength={40}
               onKeyDown={(e) => e.key === 'Enter' && useCustom()}
             />
             <button type="button" className="btn btn-primary btn-small" disabled={looking} onClick={useCustom}>
-              {looking ? '正在查找封面…' : '♪ 用这首歌'}
+              {looking ? t('picker.looking') : t('picker.useBtn')}
             </button>
             <button type="button" className="btn btn-ghost btn-small" onClick={() => setCustomOpen(false)}>
-              收起
+              {t('picker.collapse')}
             </button>
-            <span className="picker-custom-hint">会实时去 Apple Music 曲库找封面和链接，找不到就用占位封面</span>
+            <span className="picker-custom-hint">{t('picker.customHint')}</span>
           </div>
         ) : (
           <button type="button" className="picker-custom-toggle" onClick={() => setCustomOpen(true)}>
-            ＋ 曲库里没有？自己输入一首
+            {t('picker.customToggle')}
           </button>
         )}
       </div>

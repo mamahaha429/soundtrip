@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from 'react'
 import { fmtDate } from '../lib/utils.js'
+import { useI18n } from '../i18n/index.jsx'
 import { SongRow, Vinyl } from './ui.jsx'
 
 export function ReliveModal({ open, onClose, journey, memories }) {
+  const { t, tx, city } = useI18n()
   const [idx, setIdx] = useState(0)
 
   useEffect(() => {
@@ -31,14 +33,14 @@ export function ReliveModal({ open, onClose, journey, memories }) {
   const m = memories[idx]
 
   return (
-    <div className="relive" role="dialog" aria-modal="true" aria-label="重温旅程">
+    <div className="relive" role="dialog" aria-modal="true" aria-label={t('detail.relive')}>
       <button type="button" className="relive-close" onClick={onClose}>
-        ✕ 结束重温
+        {t('relive.close')}
       </button>
       <div className="relive-head">
-        <span className="relive-title">{journey.name}</span>
+        <span className="relive-title">{tx(journey.name)}</span>
         <span className="relive-count">
-          {idx + 1} / {memories.length} · {journey.city}
+          {idx + 1} / {memories.length} · {city(journey.city)}
         </span>
       </div>
       <div className="relive-stage">
@@ -47,7 +49,7 @@ export function ReliveModal({ open, onClose, journey, memories }) {
           className="relive-arrow relive-prev"
           disabled={idx === 0}
           onClick={() => setIdx((i) => i - 1)}
-          aria-label="上一个记忆"
+          aria-label={t('relive.ariaPrev')}
         >
           ←
         </button>
@@ -56,7 +58,7 @@ export function ReliveModal({ open, onClose, journey, memories }) {
             {m.photo ? (
               <div className="polaroid polaroid-lg">
                 <div className="tape" />
-                <img src={m.photo} alt={m.location?.name || '旅行照片'} />
+                <img src={m.photo} alt={tx(m.location?.name) || 'memory'} />
               </div>
             ) : (
               <Vinyl song={m.song} size={190} spin />
@@ -64,11 +66,11 @@ export function ReliveModal({ open, onClose, journey, memories }) {
           </div>
           <div className="relive-info">
             <div className="relive-date">
-              {fmtDate(m.date)} · {m.location?.name}
+              {fmtDate(m.date)} · {tx(m.location?.name)}
             </div>
-            <SongRow song={m.song} sub={m.song?.note || undefined} coverSize={64} className="relive-song" />
-            {m.story ? <p className="relive-story">{m.story}</p> : null}
-            {m.lyrics ? <p className="relive-lyrics">{m.lyrics}</p> : null}
+            <SongRow song={m.song} sub={tx(m.song?.note) || undefined} coverSize={64} className="relive-song" />
+            {tx(m.story) ? <p className="relive-story">{tx(m.story)}</p> : null}
+            {tx(m.lyrics) ? <p className="relive-lyrics">{tx(m.lyrics)}</p> : null}
             {m.recording ? (
               <div className="relive-audio">
                 <audio controls src={m.recording} preload="metadata" />
@@ -81,7 +83,7 @@ export function ReliveModal({ open, onClose, journey, memories }) {
           className="relive-arrow relive-next"
           disabled={idx === memories.length - 1}
           onClick={() => setIdx((i) => i + 1)}
-          aria-label="下一个记忆"
+          aria-label={t('relive.ariaNext')}
         >
           →
         </button>
@@ -93,7 +95,7 @@ export function ReliveModal({ open, onClose, journey, memories }) {
             type="button"
             className={i === idx ? 'on' : ''}
             onClick={() => setIdx(i)}
-            aria-label={`第 ${i + 1} 个记忆`}
+            aria-label={t('relive.ariaDot', { n: i + 1 })}
           />
         ))}
       </div>
